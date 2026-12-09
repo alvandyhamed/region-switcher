@@ -1,4 +1,8 @@
-# Region Switcher
+<p align="center"><img src="docs/icon.png" width="128" alt="Region Switcher icon"></p>
+
+<h1 align="center">Region Switcher</h1>
+
+<p align="center"><a href="../../releases/latest"><b>Download the latest release</b></a></p>
 
 A small native macOS menu-bar app to see and change your Mac's **Region**
 (the setting in System Settings › General › Language & Region › Region).
