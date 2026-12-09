@@ -5,15 +5,21 @@
 <p align="center"><a href="../../releases/latest"><b>Download the latest release</b></a></p>
 
 A small native macOS menu-bar app to see and change your Mac's **Region**
-(the setting in System Settings › General › Language & Region › Region).
+(System Settings › General › Language & Region › Region) and **Time Zone**.
 
 - The current region's **flag** sits in the menu bar.
-- Click it to open a widget: current region, search all countries, recent regions, one-click switch, undo.
+- Click it to open a widget with two tabs:
+  - **Region**: current region, search all countries, recent regions, one-click switch, undo.
+  - **Time Zone**: current zone and local time, zones suggested for your region, search by city / zone / `GMT+3`, recent zones.
 - "Open Full Window" shows every region with a side-by-side preview of how dates, numbers,
   currency, units and first weekday will change.
 
 Only the region changes — your system language stays the same (e.g. `en_TR` → `en_DE`).
 Already-running apps may need a restart to pick up the new region.
+
+Changing the time zone asks for an administrator password, and turns off
+"Set time zone automatically" (otherwise macOS would switch it back based on location).
+You can turn automatic time zone back on from the app.
 
 ## Install
 
@@ -38,6 +44,16 @@ Needs Xcode 16+ (Swift 6 toolchain).
 
 ## How it works
 
-It reads and writes the `AppleLocale` key in the global preferences domain
-(the same as `defaults write -g AppleLocale <id>`), keeping your language, script and
-other keywords such as `@calendar=persian`.
+- **Region**: reads and writes the `AppleLocale` key in the global preferences domain
+  (the same as `defaults write -g AppleLocale <id>`), keeping your language, script and
+  other keywords such as `@calendar=persian`.
+- **Time zone**: runs `systemsetup -settimezone <zone>` with administrator privileges
+  (falling back to relinking `/etc/localtime`), and reads the current zone from `/etc/localtime`.
+
+## Author
+
+Made by Hamed Alvandi — [hamsec.ir](https://hamsec.ir)
+
+## License
+
+[MIT](LICENSE)

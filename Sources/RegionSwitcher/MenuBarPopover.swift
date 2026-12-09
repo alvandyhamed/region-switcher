@@ -4,7 +4,47 @@ import SwiftUI
 /// The widget shown when clicking the flag in the menu bar.
 struct MenuBarPopover: View {
     @Environment(RegionStore.self) private var store
+    @Environment(TimeZoneStore.self) private var tzStore
     @Environment(\.openWindow) private var openWindow
+    @AppStorage("popoverPage") private var page = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Picker("", selection: $page) {
+                Text("Region").tag(0)
+                Text("Time Zone").tag(1)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+
+            if page == 0 { RegionPopoverPage() } else { TimeZonePopoverPage() }
+
+            Divider()
+            HStack {
+                Button("Open Full Window") {
+                    openWindow(id: "main")
+                    NSApp.activate(ignoringOtherApps: true)
+                }
+                Spacer()
+                Link("hamsec.ir", destination: URL(string: "https://hamsec.ir")!)
+                    .font(.caption)
+                if page == 0, store.previousIdentifier != nil {
+                    Button { store.undo() } label: { Image(systemName: "arrow.uturn.backward") }
+                        .help("Restore previous region")
+                }
+                Button { NSApp.terminate(nil) } label: { Image(systemName: "power") }
+                    .help("Quit")
+            }
+            .buttonStyle(.borderless)
+        }
+        .padding(14)
+        .frame(width: 340)
+        .onAppear { store.refresh(); tzStore.refresh() }
+    }
+}
+
+struct RegionPopoverPage: View {
+    @Environment(RegionStore.self) private var store
     @State private var search = ""
 
     private var results: [RegionInfo] {
@@ -20,7 +60,7 @@ struct MenuBarPopover: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             header
             Divider()
 
@@ -51,26 +91,7 @@ struct MenuBarPopover: View {
             if let error = store.lastError {
                 Label(error, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.red)
             }
-
-            Divider()
-            HStack {
-                Button("Open Full Window") {
-                    openWindow(id: "main")
-                    NSApp.activate(ignoringOtherApps: true)
-                }
-                Spacer()
-                if store.previousIdentifier != nil {
-                    Button { store.undo() } label: { Image(systemName: "arrow.uturn.backward") }
-                        .help("Restore previous region")
-                }
-                Button { NSApp.terminate(nil) } label: { Image(systemName: "power") }
-                    .help("Quit")
-            }
-            .buttonStyle(.borderless)
         }
-        .padding(14)
-        .frame(width: 320)
-        .onAppear { store.refresh() }
     }
 
     private var header: some View {
@@ -89,24 +110,15 @@ struct MenuBarPopover: View {
 private struct RegionButton: View {
     @Environment(RegionStore.self) private var store
     let region: RegionInfo
-    @State private var hovering = false
 
     var body: some View {
-        Button {
-            store.apply(regionCode: region.code)
-        } label: {
+        HoverButton { store.apply(regionCode: region.code) } label: {
             HStack {
                 Text(region.flag)
                 Text(region.name)
                 Spacer()
                 Text(region.code).font(.caption.monospaced()).foregroundStyle(.secondary)
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 5)
-            .contentShape(Rectangle())
-            .background(hovering ? Color.accentColor.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 6))
         }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
     }
 }
