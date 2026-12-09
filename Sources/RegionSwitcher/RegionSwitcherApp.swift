@@ -10,6 +10,14 @@ struct RegionSwitcherApp: App {
     init() {
         // Menu-bar app: no Dock icon (the bundle also sets LSUIElement).
         NSApplication.shared.setActivationPolicy(.accessory)
+
+        // New menu-bar items appear left of all others, which on a full menu bar
+        // puts them behind the MacBook notch. Start ours closer to the clock instead
+        // (distance from the right edge). Once the user ⌘-drags it, macOS keeps their spot.
+        let positionKey = "NSStatusItem Preferred Position Item-0"
+        if UserDefaults.standard.object(forKey: positionKey) == nil {
+            UserDefaults.standard.set(420.0, forKey: positionKey)
+        }
     }
 
     var body: some Scene {
