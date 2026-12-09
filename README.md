@@ -21,6 +21,13 @@ Changing the time zone asks for an administrator password, and turns off
 "Set time zone automatically" (otherwise macOS would switch it back based on location).
 You can turn automatic time zone back on from the app.
 
+**Date & Time switches** (in the Time Zone tab and the widget):
+- *Set time zone automatically*: macOS picks the zone from your location.
+- *Keep my time zone after restart*: if macOS changes the zone (restart, wake, location),
+  the app puts your zone back. Turn on *Open at login* too so it works after a restart.
+- *Set date and time automatically*: sync the clock with Apple's time server.
+- *Open at login*.
+
 ## Install
 
 1. Download `RegionSwitcher.dmg` from the [latest release](../../releases/latest).

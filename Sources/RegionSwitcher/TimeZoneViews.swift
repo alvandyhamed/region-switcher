@@ -52,25 +52,58 @@ struct CurrentTimeZoneHeader: View {
     }
 }
 
-struct AutomaticTimeZoneNote: View {
+/// Date & time switches, shared by the popover and the full window.
+struct DateTimeSettings: View {
     @Environment(TimeZoneStore.self) private var tzStore
+    var compact = false
 
     var body: some View {
-        HStack(spacing: 6) {
-            switch tzStore.automaticEnabled {
-            case .some(true):
-                Image(systemName: "location.fill").foregroundStyle(.blue)
-                Text("Set automatically from location. Picking a zone turns this off.")
-            case .some(false):
-                Image(systemName: "location.slash").foregroundStyle(.secondary)
-                Text("Automatic time zone is off.")
-                Button("Turn On") { tzStore.setAutomatic(true) }.buttonStyle(.link)
-            case .none:
-                EmptyView()
+        VStack(alignment: .leading, spacing: compact ? 4 : 8) {
+            toggle("Set time zone automatically",
+                   detail: "Uses your location. Turn off to choose a zone yourself.",
+                   isOn: tzStore.automaticEnabled ?? false) { tzStore.setAutomatic($0) }
+
+            toggle("Keep my time zone after restart",
+                   detail: tzStore.pinnedIdentifier.map { "Puts \($0) back if macOS changes it." }
+                       ?? "If macOS changes the zone, Region Switcher puts it back.",
+                   isOn: tzStore.pinnedIdentifier != nil) { tzStore.setKeepTimeZone($0) }
+
+            HStack {
+                if let net = tzStore.networkTimeEnabled {
+                    toggle("Set date and time automatically",
+                           detail: "Syncs the clock with Apple's time server.",
+                           isOn: net) { tzStore.setNetworkTime($0) }
+                } else {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Set date and time automatically")
+                        if !compact {
+                            Text("Syncs the clock with Apple's time server.").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    Spacer()
+                    Button("Check") { tzStore.checkNetworkTime() }
+                        .controlSize(.small)
+                }
+            }
+
+            toggle("Open at login",
+                   detail: "Needed for “Keep my time zone” to work after a restart.",
+                   isOn: tzStore.launchAtLogin) { tzStore.setLaunchAtLogin($0) }
+        }
+        .disabled(tzStore.isWorking)
+        .font(compact ? .callout : .body)
+    }
+
+    private func toggle(_ title: String, detail: String, isOn: Bool, set: @escaping (Bool) -> Void) -> some View {
+        Toggle(isOn: Binding(get: { isOn }, set: set)) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                if !compact { Text(detail).font(.caption).foregroundStyle(.secondary) }
             }
         }
-        .font(.caption)
-        .foregroundStyle(.secondary)
+        .toggleStyle(.switch)
+        .controlSize(compact ? .mini : .small)
+        .help(detail)
     }
 }
 
@@ -129,11 +162,14 @@ struct TimeZoneView: View {
                     } label: { Text("Selected").font(.headline) }
                 }
 
-                AutomaticTimeZoneNote()
+                GroupBox {
+                    DateTimeSettings().padding(6)
+                } label: { Text("Date & Time").font(.headline) }
+
                 if let error = tzStore.lastError {
                     Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
                 }
-                Text("Changing the time zone asks for an administrator password.")
+                Text("Changing these settings asks for an administrator password.")
                     .font(.footnote).foregroundStyle(.secondary)
                 Spacer()
             }
@@ -188,9 +224,10 @@ struct TimeZonePopoverPage: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(height: 220)
+            .frame(height: 150)
 
-            AutomaticTimeZoneNote()
+            Divider()
+            DateTimeSettings(compact: true)
             if let error = tzStore.lastError {
                 Label(error, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.red)
             }
