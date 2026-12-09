@@ -30,6 +30,10 @@ You can turn automatic time zone back on from the app.
    xattr -dr com.apple.quarantine "/Applications/RegionSwitcher.app"
    ```
 
+Opening the app shows its window; the flag stays in the menu bar. If you can't see the flag
+(on MacBooks the notch can hide menu bar icons when the bar is full), open the app again from
+Applications/Spotlight to bring up the window, or check System Settings › Menu Bar.
+
 To start it at login: System Settings › General › Login Items › add Region Switcher.
 
 Requires macOS 15 or later (Apple Silicon and Intel).
